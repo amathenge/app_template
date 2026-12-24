@@ -1,0 +1,932 @@
+{# PAGETITLE -------------------------------------------------------------------------------------- #}
+
+{#
+    usage: {{ pagetitle(title) }}
+
+    args:
+        title = string message to pass to pagetitle
+
+    notes:
+        has it's own <div row> wrapper
+
+    example:
+        {{ pagetitle('Home Page') }}
+#}
+
+{% macro pagetitle(title) -%}
+<div class="row justify-content-center my-2 py-2 border-top border-bottom">
+    <div class="col">
+        <p class="h3 text-center">{{ title }}</p>
+    </div>
+</div>
+{%- endmacro %}
+
+{# SHOWMESSAGE ------------------------------------------------------------------------------------ #}
+
+{#
+    usage: {{ showmessage(message) }}
+
+    args:
+        message = string to display
+
+    notes:
+        has it's own <div row> wrapper
+
+    example:
+        {{ showmessage(f'user {username} logged in successfully') }}
+#}
+
+{% macro showmessage(message) -%}
+<div class="row justify-content-center my-2 border-top border-bottom">
+    <div class="col">
+        <p class="text-center my-2">{{ message|safe }}</p>
+    </div>
+</div>
+{%- endmacro %}
+
+{# LISTANCHORS ------------------------------------------------------------------------------------ #}
+
+{#
+    usage: {{ listanchors(anchors) }}
+
+    args:
+        anchors = python list of dictionaries with 
+        [{ anchor: url, title: string }, {...}, ...]
+        url = <a tag> link to page or site
+        title = string to display in <a> tag
+
+    notes:
+        the list of anchors is displayed horizontally.
+        can be used as a menu
+
+    example:
+        python dict: 
+            mymenu = [{'anchor': '/home', 'title': 'HOME'}, 
+                {'anchor': '/data', 'title': 'DATA'},
+                {'anchor': '/about', 'title': 'About Us'}]
+
+        {{ listanchors(mymenu) }}
+#}
+
+{% macro listanchors(anchors) -%}
+<div class="row justify-content-center">
+    <div class="col">
+        <ul class="list-group list-group-flush">
+            {% for anchor in anchors %}
+            <li class="list-group-item">
+                <a href="{{ anchor.anchor }}">{{ anchor.title }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{%- endmacro %}
+
+{# ROW_C ------------------------------------------------------------------------------------------ #}
+
+{#
+    usage:  {% call row_c(2) %}
+                {% call col_w(4) %}
+
+                    <html elements>
+                    {{ call macros }}
+
+                {% endcall %}
+                {% call col_w(4) %}
+
+                    <html elements>
+                    {{ call macros }}
+
+                {% endcall %}
+                .
+                .
+            {% endcall %}
+
+    args:
+        margin = margin space (default = 2)
+
+    notes:
+        renders a <div class="row justify-content-center my-{{ margin }}"
+
+#}
+
+{% macro row_c(margin=2) -%}
+    <div class="row justify-content-center my-{{ margin }}">
+        {{ caller() }}
+    </div>
+{%- endmacro %}
+
+{# COL_W ------------------------------------------------------------------------------------------ #}
+
+{#
+    usage:  {% call col_w(4) %}
+
+                <html elements>
+                {{ macros }}
+
+            {% endcall %}
+
+    args:
+        width = width of column (must be provided or = 12)
+
+    notes:
+        renders a <div class="col-{{ width }}"
+
+#}
+
+{% macro col_w(width=12) -%}
+    <div class="col-{{ width}}">
+        {{ caller() }}
+    </div>
+{%- endmacro %}
+
+{# LINE_W ------------------------------------------------------------------------------------------ #}
+
+{#
+    usage:  {{ line(6) }}
+
+    args:
+        width = width of line (must be provided or = 12)
+
+    notes:
+        renders a <hr line="1" noshade /> in a <div col-{{ width }}
+
+#}
+
+{% macro line_w(width=12) -%}
+    <div class="row justify-content-center">
+        <div class="col-{{ width}}">
+            <hr size="1" noshade />
+        </div>
+    </div>
+{%- endmacro %}
+
+{# FORM_BLANK ------------------------------------------------------------------------------------- #}
+
+{#
+    usage: {% call form_blank(action=url_for('bp_home.target')) %}
+            {{ textitem('fullname', 'Your Name') }}
+            {{ emailitem('email', 'Your Email') }}
+            {{ ... }}
+
+            {{ submitbutton('submit', 'Submit Now') }}
+            {{ cancelbutton('cancel', 'Do Not Change') }}
+
+            {% endcall %}
+
+    args:
+        action = url to destination when the form is posted
+
+    notes:
+        when posted, check for request.form['submit_value'] == 'cancel' or 'submit'
+        must format the form in a <div row> and <div col> of the right width
+
+#}
+
+{% macro form_blank(action="#", method="POST") -%}
+<form action="{{ action }}" method="{{ method }}" onsubmit="this.submit_action.value = event.submitter.value; this.submit.forEach(btn => btn.disabled = true);")>
+    {% if method.upper() == "POST" %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% endif %}    
+
+    {{ caller() }}
+    <input type="hidden" name="submit_action" value="" />
+</form>
+{%- endmacro %}
+
+
+{# FORM_SUBMIT_CANCEL ----------------------------------------------------------------------------- #}
+
+{#
+    usage: {% call form_submit_cancel(action=url_for('bp_home.target')) %}
+            {{ textitem('fullname', 'Your Name') }}
+            {{ emailitem('email', 'Your Email') }}
+            {{ ... }}
+
+            {% endcall %}
+
+    args:
+        action = url to destination when the form is posted
+        colWidth = width of the <col> for the buttons
+
+    notes:
+        when posted, check for request.form['submit_value'] == 'cancel' or 'submit'
+        has a submit and a cancel button
+        each item in the form will have its own <div row> and <div col> of the right width
+
+#}
+
+{% macro form_submit_cancel(action="#", method="POST", colWidth=None) -%}
+<form action="{{ action }}" method="{{ method }}" onsubmit="this.submit_action.value = event.submitter.value; this.submit.forEach(btn => btn.disabled = true);")>
+    {% if method.upper() == "POST" %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% endif %}    
+
+    {{ caller() }}
+    <input type="hidden" name="submit_action" value="" />
+
+    <div class="row justify-content-center my-2">
+        {% if colWidth %}
+        <div class="col-{{ colWidth }}">
+        {% else %}
+        <div class="col">
+        {% endif %}
+            {{ submitbutton('submit', 'SUBMIT') }}
+
+        </div>
+        {% if colWidth %}
+        <div class="col-{{ colWidth }}">
+        {% else %}
+        <div class="col">
+        {% endif %}
+            {{ cancelbutton('submit', 'CANCEL') }}
+        </div>
+    </div>
+</form>
+{%- endmacro %}
+
+{# NUMBERITEM ------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ numberitem('age', 'Age', 18, 80) }}
+
+    args:
+        name = request.form.get('age')
+        label = label shown on form
+        lab = true or false to indicate if the label is to be shown
+        min / max = integer min / max value (don't have to set both)
+        req = if the numberitem is required for submission
+
+    notes:
+        must format the numberitem in its own <div row> and <div col>
+
+#}
+
+{% macro numberitem(name, label, min=None, lab=true, max=None, step=1, req=true) -%}
+<div class="input-group">
+    {% if lab %}
+    <span class="input-group-text">{{ label }}</span>
+    {% endif %}
+    <input type="number" id="{{ name }}" name="{{ name }}" class="form-control" 
+        {% if min %}min="{{ min }}"{% endif %} {% if max %}max="{{ max }}"{% endif %} step="{{ step }}" 
+        {% if req %}required{% endif %}>
+</div>
+{%- endmacro %}
+
+{# TEXTITEM --------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ textitem('firstname', 'First Name') }}
+
+    args:
+        name = request.form.get('firstname')
+        label = label shown on form
+        req = if the textitem is required for submission
+        lab = true or false to indicate if the label is to be shown
+
+    notes:
+        must format the textitem in its own <div row> and <div col>
+
+#}
+
+{% macro textitem(name, label, req=true, lab=true) -%}
+<div class="input-group">
+    {% if lab %}
+    <span class="input-group-text">{{ label }}</span>
+    {% endif %}
+    <input type="text" id="{{ name }}" name="{{ name }}" class="form-control"
+        {% if req %}required{% endif %} pattern="[A-Za-z\- ]{2,}" 
+        {% for k, v in kwargs.items() %} {{ k }}="{{ v }}" {% endfor %}>
+</div>
+{%- endmacro %}
+
+{# TEXTBOX ---------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ textbox('notes', 'Additional Notes') }}
+
+    args:
+        name = request.form.get('notes')
+        label = label shown on form
+        req = if the textbox is required for submission
+        lab = true or false to indicate if the label is to be shown
+
+    notes:
+        must format the textbox in its own <div row> and <div col>
+
+#}
+
+{% macro textbox(name, label, rows=5, req=true, lab=true, data='') -%}
+<div class="mb-2">
+    {% if lab %}
+        <label for="{{ name }}" class="form-label">{{ label }}</label>
+    {% endif %}
+    <textarea class="form-control" id="{{ name }}" name="{{ name }}" rows="3" 
+    {% if req %}required{% endif %}>{{ data }}</textarea>
+</div>
+{%- endmacro %}
+
+{# EMAILITEM -------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ emailitem('email', 'Email') }}
+
+    args:
+        name = request.form.get('email')
+        label = label shown on form
+        req = if the emailitem is required for submission
+        lab = true or false to indicate if the label is to be shown
+
+    notes:
+        must format the emailitem in its own <div row> and <div col>
+
+#}
+
+{% macro emailitem(name, label, req=true, lab=true) -%}
+<div class="input-group">
+    {% if lab %}
+    <span class="input-group-text">{{ label }}</span>
+    {% endif %}
+    <input type="email" id="{{ name }}" name="{{ name }}" {% if req %}required{% endif %}
+        class="form-control"
+        {% for arg in varargs %} {{ arg }} {% endfor %}
+        {% for k, v in kwargs.items() %} {{ k }}="{{ v }}" {% endfor %}>
+</div>
+{%- endmacro %}
+
+{# PASSWORDITEM ----------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ passworditem('password', 'Password') }}
+
+    args:
+        name = request.form.get('password')
+        label = label shown on form
+        req = if the passworditem is required for submission
+        lab = true or false to indicate if the label is to be shown
+
+    notes:
+        must format the passworditem in its own <div row> and <div col>
+
+#}
+
+{% macro passworditem(name, label, req=true, lab=true) -%}
+<div class="input-group">
+    {% if lab %}
+    <span class="input-group-text">{{ label }}</span>
+    {% endif %}
+    <input type="password" id="{{ name }}" name="{{ name }}" {% if req %}required{% endif %}
+        class="form-control"
+        pattern=".{8,}">
+</div>
+{%- endmacro %}
+
+{# PHONEITEM -------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ phoneitem('phone', 'Phone') }}
+
+    args:
+        name = request.form.get('phone')
+        label = label shown on form
+        req = if the phoneitem is required for submission
+        lab = true or false to indicate if the label is to be shown
+
+    notes:
+        must format the phoneitem in its own <div row> and <div col>
+
+#}
+
+{% macro phoneitem(name, label, req=true, lab=true) -%}
+<div class="input-group">
+    {% if lab %}
+    <span class="input-group-text">{{ label }}</span>
+    {% endif %}
+    <input type="tel" id="{{ name }}" name="{{ name }}" class="form-control" 
+        {% if req %}required{% endif %} pattern="[0-9\- ]{10,}"
+        {% for k, v in kwargs.items() %} {{ k }}="{{ v }}" {% endfor %}>
+</div>
+{%- endmacro %}
+
+{# SUBMIBUTTON ------------------------------------------------------------------------------------ #}
+
+{#
+    usage:
+        {{ submitbutton('submit', 'Login') }}
+
+    args:
+        name = request.form.get('submit')
+        label = label shown on button
+
+    notes:
+        must format the submitbutton in its own <div row> and <div col>
+        if both submitbutton and cancelbutton are used in a <form> then
+            check the value of request.form.get('submit') to see which one
+            was clicked. [or deletebutton]
+
+#}
+
+{% macro submitbutton(name, label) -%}
+<div class="input-group">
+    <button class="btn btn-primary form-control" name="{{ name }}" 
+        type="submit" value="submit">{{ label }}</button>
+</div>
+{%- endmacro %}
+
+{# CANCELBUTTON ----------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ cancelbutton('submit', 'CANCEL') }}
+
+    args:
+        name = request.form.get('submit')
+        label = label shown on button
+
+    notes:
+        must format the cancelbutton in its own <div row> and <div col>
+        if both submitbutton and cancelbutton are used in a <form> then
+            check the value of request.form.get('submit') to see which one
+            was clicked. [or deletebutton]
+
+#}
+
+{%- macro cancelbutton(name, label) %}
+<div class="input-group">
+    <button class="btn btn-secondary form-control" type="submit" 
+        name="{{ name }}" value="cancel" formnovalidate>{{ label }}</button>
+</div>
+{% endmacro -%}
+
+{# DELETEBUTTON ----------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ deletebutton('delete', 'Delete') }}
+
+    args:
+        name = request.form.get('submit')
+        label = label shown on button
+
+    notes:
+        must format the deletebutton in its own <div row> and <div col>
+        this button is of type="submit"
+        if used in a form with submitbutton and/or cancelbutton, check
+            the value of request.form.get('submit') to see which button was
+            clicked.
+
+#}
+
+{% macro deletebutton(name, label) -%}
+<div class="input-group">
+    <button class="btn btn-primary form-control" id=d_"{{ name }}" name="{{ name }}" 
+        type="submit" value="delete" formnovalidate>{{ label }}</button>
+</div>
+{%- endmacro %}
+
+{# SAVEBUTTON ------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ savebutton('submit', 'Save') }}
+
+    args:
+        name = request.form.get('submit')
+        label = label shown on button
+
+    notes:
+        must format the submitbutton in its own <div row> and <div col>
+        if both submitbutton and cancelbutton are used in a <form> then
+            check the value of request.form.get('submit') to see which one
+            was clicked. [or deletebutton]
+
+#}
+
+{% macro savebutton(name, label) -%}
+<div class="input-group">
+    <button class="btn btn-primary form-control" name="{{ name }}" 
+        type="submit" value="save">{{ label }}</button>
+</div>
+{%- endmacro %}
+
+{# GENERALBUTTON ---------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ generalbutton('submit', 'Login', value='submit', formaction=url_for('bp_home.logthis')) }}
+
+    args:
+        name = request.form.get('submit')
+        label = label shown on button
+        value = get this with request.form.get('name')
+        formaction = the URL that will post when this button is clicked - not the form
+        formmethod = the action. Either 'GET', or 'POST'
+
+    notes:
+        must format the submitbutton in its own <div row> and <div col>
+        if both submitbutton and cancelbutton are used in a <form> then
+            check the value of request.form['submit'] to see which one
+            was clicked. [or deletebutton]
+
+#}
+
+{% macro generalbutton(name, label, value='generic', formaction="#", formmethod='POST') -%}
+<div class="input-group">
+    <button class="btn btn-primary form-control" name="{{ name }}" 
+        type="submit" value="{{ value }}" formaction="{{ formaction }}">{{ label }}</button>
+</div>
+{%- endmacro %}
+
+{# SELECTLIST ------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ selectlist('age', 'Your Age', selectitems=age_dict, selected=18) }}
+
+    args:
+        name = request.form['age']
+        label = label shown on button
+        selectitems = Python dict of key/value pairs where value is displayed
+            and key is returned
+        selected = the key that should be selected when the form displays
+
+    notes:
+        must format the selectlist in its own <div row> and <div col>
+#}
+
+
+{% macro selectlist(name, label, selectitems=None, selected=None) -%}
+<div class="input-group">
+    <span class="input-group-text">{{ label }}</span>
+    <select class="form-select" name="{{ name }}">
+        {% for key, value in selectitems.items() %}
+            <option value="{{ key }}"{% if selected==key %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+    </select>
+</div>
+{%- endmacro %}
+
+{# SELECTLIST_2 ----------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ selectlist_2('age', 'Your Age', selectitems=age_dict, selected=18) }}
+
+    args:
+        name = request.form['age']
+        label = label shown on button
+        selectitems = Python dict of key/value pairs where value is displayed
+            and key is returned
+        selected = the key that should be selected when the form displays
+
+    notes:
+        must format the selectlist in its own <div row> and <div col>
+#}
+
+
+{% macro selectlist_2(name, label, selectitems=None, selected=None) -%}
+<div class="mb-2">
+    <label for="{{ name }}" class="form-label">{{ label }}</label>
+    <select class="form-select" name="{{ name }}">
+        {% for key, value in selectitems.items() %}
+            <option value="{{ key }}"{% if selected==key %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+    </select>
+</div>
+{%- endmacro %}
+
+{# CHECKBOX --------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ checkbox('newsletters', 'Sign up for Newsletters') }}
+
+    args:
+        name = request.form['name']
+        label = label shown for the checkbox
+
+    notes:
+        must format the checkbox in its own <div row> and <div col>
+#}
+
+{% macro checkboxitem(name, label) -%}
+<div class="form-check">
+    {% if label %}
+    <label>{{ label }}</label>
+    {% endif %}
+    <input class="form-check-input" type="checkbox" id="{{ name }}" name="{{ name }}">
+</div>
+{%- endmacro %}
+
+{# RADIOITEM -------------------------------------------------------------------------------------- #}
+
+{#
+    usage:
+        {{ radioitem('size', 'Small Size', 'small', inline=true) }}
+        {{ radioitem('size', 'Medium Size', 'medium', inline=true) }}
+        {{ radioitem('size', 'Large Size', 'large', inline=true) }}
+
+    args:
+        name = request.form.get('size')
+        label = label shown for the radioitem
+        inline = radioitems should be horizontal
+
+    notes:
+        must format the radioitem in its own <div row> and <div col>
+        the radioitem's will have the same "name"
+        the "value" must be different. The value will be returned in python when
+            you call request.form.get('size'). Otherwise the result will be "on" 
+            and you won't know which button is clicked.
+#}
+
+{% macro radioitem(name, label, value, checked=false, inline=false) -%}
+<div class="form-check {% if inline %}form-check-inline{% endif %}">
+    {% if label %}
+    <span class="input-form-text">{{ label }}</span>
+    {% endif %}
+    <input class="form-check-input" type="radio" id="{{ name }}" name="{{ name }}" value="{{ value }}"
+    {% if checked %} checked{% endif %}>
+</div>
+{%- endmacro %}
+
+{%- macro menu(menuitems) %}
+<div class="row my-4 py-3 justify-content-center border-top border-bottom" style="background-color: #d5f4e6;">
+    <div class="col">
+        <ul class="list-group list-group-horizontal">
+            {% for item in menuitems %}
+            <li class="list-group-item list-group-item-action text-center">
+                <a class="link-offset-2" href="{{ item.anchor }}">{{ item.title }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endmacro -%}
+
+{# FILE_UPLOAD ------------------------------------------------------------------------------------ #}
+
+{#
+
+    usage:
+        {{ file_upload(url_for('bp_data.upload'), 'File to Upload') }}
+
+    args:
+        url = target function/url to handle the request
+        label = label for the upload box
+
+    notes:
+        must format the file_upload in its own <div row> and <div col>
+        obtain the filename in the request.form.get('file') method
+
+#}
+
+{% macro file_upload(url, label) -%}
+    <form action="{{ url }}" method="POST" enctype="multipart/form-data" onsubmit="submitbutton.disabled=true; return true;">
+        <div class="form-group my-2">
+            <label for="file">{{ label }}</label>
+            <input class="form-control" type="file" id="file" name="file" autocomplete="off" required>
+        </div>
+        <div class="form-group d-grid my-2 text-center">
+            <button class="btn btn-primary mt-3" type="submit" name="submitbutton">Upload</button>
+        </div>
+    </form>
+{%- endmacro %}
+
+{# LOGIN ------------------------------------------------------------------------------------------ #}
+
+{# 
+    usage:
+        {{ login(url_for('bp_data.postdata')) }}
+
+    args:
+        url = url to post the login data
+
+    notes:
+        get the email from request.form.get('email')
+        get the password from request.form.get('password')
+#}
+
+{% macro login(url) -%} 
+    <form action="{{ url }}" method="POST" onsubmit="submitpassword.disabled=true; return true;">
+        <div class="form-group my-2">
+            <label for="email">Email</label> 
+            <input class="form-control" type="text" id="email" name="email" maxlength="32" required>
+        </div> 
+        <div class="form-group my-2">
+            <label for="password">Password</label>
+            <input class="form-control" type="password" id="password" name="password" maxlength="32">
+        </div>
+        <div class="form-group d-grid my-2 text-center"> 
+            <button class="btn btn-primary mt-3" type="submit" name="submitpassword" id="submitpassword" on>Login with Password</button>
+        </div>
+    </form>
+{%- endmacro %}
+
+
+{# LOGIN_WITH_2FA --------------------------------------------------------------------------------- #}
+
+{% macro login_with_2fa(url) -%} 
+    <form action="{{ url }}" method="POST" onsubmit="submitpassword.disabled=true; return true;">
+        <div class="form-group my-2">
+            <label for="email">Email</label> 
+            <input class="form-control" type="text" id="email" name="email" maxlength="32" required>
+        </div> 
+        <div class="form-group my-2">
+            <label for="password">Password</label>
+            <input class="form-control" type="password" id="password" name="password" maxlength="32">
+        </div>
+        <div class="form-group d-grid my-2 text-center"> 
+            <button class="btn btn-primary mt-3" type="submit" name="submitpassword" id="submitpassword" on>Login with Password</button>
+        </div>
+    </form>
+    <div class="d-grid my-5 text-center"> 
+        <a class="btn btn-primary" href="{{ url_for('auth.otplogin') }}">Use OTP Login</a>
+    </div>
+{%- endmacro %}
+
+{# OTPLOGIN --------------------------------------------------------------------------------------- #}
+
+{% macro otplogin(url) -%} 
+    <form action="{{ url }}" method="POST" onsubmit="submitemail.disabled=true; return true;">
+        <div class="form-group my-2">
+            <label for="email">Account Email</label> 
+            <input class="form-control" type="text" id="email" name="email" maxlength="32" required>
+        </div> 
+        <div class="form-group d-grid my-2 text-center"> 
+            <button class="btn btn-primary mt-3" type="submit" name="submitemail" id="submitemail" on>Submit Email</button>
+        </div>
+    </form>
+{%- endmacro %}
+
+{# ONE_TIME --------------------------------------------------------------------------------------- #}
+
+{% macro one_time(url) -%}
+    <form action="{{ url }}" method="POST" onsubmit="submitbutton.disabled=true; return true;">
+        <div class="form-group my-2">
+            <label for="otp">Please Enter PIN</label>
+            <input class="form-control" type="text" id="otp" name="otp" maxlength="8" required>
+        </div>
+        <div class="form-group d-grid my-2 text-center">
+            <button class="btn btn-primary mt-3" type="submit" name="submitbutton">Send Code</button>
+        </div>
+    </form>
+{%- endmacro %}
+
+{# NAV -------------------------------------------------------------------------------------------- #}
+
+{% macro nav(user) -%}
+<nav class="navbar navbar-expand-sm navbar-light bg-light">
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav001" aria-controls="nav001" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+</button>      
+<div class="collapse navbar-collapse" id="nav001">
+    <div class="navbar-nav">
+    <a class="nav-item nav-link text-primary" href="{{ url_for('home') }}">Home</a>
+    <li class="nav-item dropdown">
+        {% if user.auth|ishrmgr or user.auth|isadmin or user.auth|isdatamgr %}
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Lookup Staff
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('lookup') }}">Show Cleaned-up Import Data</a></li>
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('lookup_original') }}">RAW Download Data</a></li>
+        </ul>
+        {% endif %}
+    </li>
+    {% if user.auth|isadmin or user.auth|ishrmgr %}
+    <a class="nav-item nav-link text-primary" href="{{ url_for('timereport') }}">Hours Worked</a>
+    {% endif %}
+    {% if user.auth|isadmin or user.auth|ishrmgr %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Staff Reports
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('listreports') }}">Download Saved Reports</a></li>
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('clockreports') }}">Report of Clock Changes</a></li>
+        </ul>
+    </li>
+    {% endif %}
+    {% if user.auth|isadmin or user.auth|ishrmgr or user.auth|isdatamgr %}
+    <a class="nav-item nav-link text-primary" href="{{ url_for('edit_attendance') }}">Edit Clocking Data</a>
+    {% endif %}
+    {% if user.auth|isadmin or user.auth|isdatamgr %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            File Management
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('importfile') }}">IMPORT a File</a></li>
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('listfiles') }}">LIST Imported Files</a></li>
+        </ul>
+    </li>    
+    {% endif %}
+    </div>
+</div>
+<div class="navbar-nav navbar-right">
+    <span class="nav-item navbar-text fw-light">[{{ user.firstname }}]</span>
+    {% if user.auth|isadmin or user.auth|isusermgr or user.auth|isdatamgr %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Staff &amp; Users
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            {% if user.auth|isadmin or user.auth|isusermgr %}
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('useradmin') }}">MANAGE USERS</a></li>
+            {% endif %}
+            {% if user.auth|isadmin or user.auth|isdatamgr %}
+            <li><a class="nav-item nav-link text-primary" href="{{ url_for('staffadmin') }}">MANAGE STAFF</a></li>
+            {% endif %}
+        </ul>
+    </li>
+    {% endif %}
+    <a class="nav-item nav-link text-primary" href="{{ url_for('auth.logout') }}">LOGOUT</a>
+</div>
+</nav>
+{%- endmacro %}
+
+
+{# NAVCP ------------------------------------------------------------------------------------------ #}
+
+{% macro navcp() -%}
+<nav class="navbar navbar-expand-sm navbar-light bg-light">
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav001" aria-controls="nav001" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+</button>      
+<div class="collapse navbar-collapse" id="nav001">
+    <div class="navbar-nav">
+    <a class="nav-item nav-link text-primary" href="{{ url_for('home.home') }}">Home</a>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            [Drop Down 1]
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 1</a></li>
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 2</a></li>
+        </ul>
+    </li>
+    <a class="nav-item nav-link text-primary" href="#">Placeholder 3</a>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            [Drop Down 2]
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 4</a></li>
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 5</a></li>
+        </ul>
+    </li>
+    <a class="nav-item nav-link text-primary" href="#">Placeholder 6</a>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            [Drop Down 3]
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 7</a></li>
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 8</a></li>
+        </ul>
+    </li>    
+    </div>
+</div>
+<div class="navbar-nav navbar-right">
+    <span class="nav-item navbar-text fw-light">[guest]</span>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-primary" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            [Drop Down 4]
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDarkDropdownMenuLink">
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 9</a></li>
+            <li><a class="nav-item nav-link text-primary" href="#">Placeholder 10</a></li>
+        </ul>
+    </li>
+    <a class="nav-item nav-link text-primary" href="#">LOGOUT</a>
+</div>
+</nav>
+{%- endmacro %}
+
+{# NAVCP_MINI ------------------------------------------------------------------------------------- #}
+
+{% macro navcp_mini() -%}
+<nav class="navbar navbar-expand-sm navbar-light bg-light">
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav001" aria-controls="nav001" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+</button>      
+<div class="collapse navbar-collapse" id="nav001">
+    <div class="navbar-nav">
+        <a class="nav-item nav-link text-primary" href="{{ url_for('bp_home.index') }}">Home</a>
+        <a class="nav-item nav-link text-primary" href="{{ url_for('bp_home.formsample') }}">Form Sample</a>
+        <a class="nav-item nav-link text-primary" href="{{ url_for('bp_home.formdata') }}">Form Data</a>        
+        <a class="nav-item nav-link text-primary" href="#">Placeholder 6</a>
+    </div>
+</div>
+<div class="navbar-nav navbar-right">
+    <span class="nav-item navbar-text fw-light">[{{ session.user.firstname }}]</span>
+    <a class="nav-item nav-link text-primary" href="{{ url_for('bp_auth.logout') }}">LOGOUT</a>
+</div>
+</nav>
+{%- endmacro %}

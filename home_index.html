@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "utils.j2" import pagetitle, showmessage %}
+
+{% block title %}Coding Pages - TEMPLATE{% endblock %}
+
+{% block content %}
+{{ pagetitle("Home Page - Coding Pages") }}
+
+{% set data = message + " logged in" %}
+
+{{ showmessage(data) }}
+{% endblock %}

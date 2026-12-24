@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "utils.j2" import pagetitle, form_blank, textbox, submitbutton, cancelbutton %}
+
+{% block title %}Coding Pages - TEMPLATE{% endblock %}
+
+{% block content %}
+{{ pagetitle("Home Page - Coding Pages") }}
+
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			<th>form item</th>
+			<th>value</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for item in result %}
+		<tr>
+			<td>{{ item.key }}</td>
+			<td>{{ item.value|nl2br|safe }}</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+</table>
+
+
+
+{% endblock %}

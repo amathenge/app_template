@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "utils.j2" import pagetitle, form_blank, textbox, submitbutton, cancelbutton, row_c, col_w %}
+
+{% block title %}Coding Pages - TEMPLATE{% endblock %}
+
+{% block content %}
+{{ pagetitle("Home Page - Coding Pages") }}
+
+{% call form_blank(action=url_for('bp_home.formsample')) %}
+
+{% call row_c() %}
+	{% call col_w(6) %}
+		{{ textbox('mytext', 'Form Data:') }}
+	{% endcall %}
+{% endcall %}
+
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ submitbutton('submit', 'SUBMIT') }}
+	{% endcall %}
+	{% call col_w(3) %}
+		{{ cancelbutton('submit', 'CANCEL') }}
+	{% endcall %}
+{% endcall %}	
+
+{% endcall %}
+
+
+
+{% endblock %}

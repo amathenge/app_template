@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "utils.j2" import pagetitle, form_submit_cancel, textitem, numberitem, 
+	emailitem, passworditem, checkboxitem, radioitem, phoneitem, selectlist,
+	textbox, row_c, col_w %}
+
+{% block title %}Coding Pages - TEMPLATE{% endblock %}
+
+{% block content %}
+{{ pagetitle("Home Page - Coding Pages") }}
+
+{% call form_submit_cancel(action=url_for('bp_home.formdata'), colWidth=3) %}
+
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ textitem('fullname', 'Full Name:', req=false) }}
+	{% endcall %}
+	{% call col_w(3) %}
+		{{ numberitem('age', 'Your Age', min=15, max=65, req=false) }}
+	{% endcall %}
+{% endcall %}
+
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ emailitem('email', 'Email', req=false) }}
+	{% endcall %}
+	{% call col_w(3) %}
+		{{ passworditem('password', 'Password', req=false) }}
+	{% endcall %}
+{% endcall %}
+
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ phoneitem('phone', 'Phone No:', req=false) }}
+	{% endcall %}
+	{% call col_w(3) %}
+		<p>&nbsp;&nbsp;10 chars exactly (or nothing)</p>
+	{% endcall %}
+{% endcall %}
+
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ checkboxitem('newsletters', 'Newsletters Yes?') }}
+		{{ checkboxitem('survey', 'Send Survey?') }}
+	{% endcall %}
+	{% call col_w(3) %}
+		{{ radioitem('size', 'Small Size', 'small') }}
+		{{ radioitem('size', 'Medium Size', 'medium', checked=true) }}
+		{{ radioitem('size', 'Large Size', 'large') }}
+	{% endcall %}
+{% endcall %}
+
+{% call row_c() %}
+	{% call col_w(3) %}
+		{{ selectlist('destination', 'Destination', selectitems=destinations, selected=4) }}
+	{% endcall %}
+	{% call col_w(3) %}
+		{{ textbox('notes', 'Additional Notes', req=false) }}
+	{% endcall %}
+{% endcall %}
+
+{% endcall %}
+
+
+
+{% endblock %}
