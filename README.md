@@ -1,53 +1,37 @@
-### App Templates
+## App Templates
 
 This package creates a template / skeleton base
 for building a Python / Flask application using Jinja2
 templates and Boostrap
 
-To create the structure, look at the file
+**To create the structure, look at the file**
 
-	v2_mkcpdir.py
+`v2_mkcpdir.py`
 
-Run:
+**Run**:
 
-	python v2_mkcpdir.py
+`python v2_mkcpdir.py`
 
-The structure of the package should be:
+### The structure of the package should be:
 
-/app/
-  |
-  +- __init__.py
-  |
-  +- config.py
-  |
-  +- cred.py
-  |
-  +- database.py
-  |
-  +- filters.py
-  |
-  +- templates / 
-  |		|
-  +		+- base.html
-  |		|
-  +		+- base_dt.html
-  |		|
-  +		+- utils.j2
-  |
-  +- home / 
-  |		|
-  |		+- __init__.py
-  |		|
-  |		+- routes.py
-  |		|
-  |		+- templates /
-  |				|
-  |				+- home /
-  |					|
-  |					+- formdata.html
-  |					.
-  |					.
-  |
-  +- auth /
-  |
-  |
+| app | | |||
+|-----|-|-|-|-|
+||config.py||||
+||cred.py||||
+||database.py||||
+||filters.py||||
+||d|auth|||
+|||_ _ init _ _.py|||
+|||routes.py|||
+||d|templates|||
+||d||home||
+|||||login.html|
+|||||otp.html|
+||d|home|||
+|||_ _ init _ _.py|||
+|||routes.py|||
+||d|templates|||
+||d||home||
+|||||index.html|
+
+
