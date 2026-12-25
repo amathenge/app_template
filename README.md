@@ -1,8 +1,11 @@
-## App Templates
+# App Templates
 
 This package creates a template / skeleton base
 for building a Python / Flask application using Jinja2
 templates and Boostrap
+
+## Important Note
+You must change the **_path_** in the file `v2_mkcpdir.py` file to point to the developmen tfolder.
 
 **To create the structure, look at the file**
 
@@ -12,7 +15,7 @@ templates and Boostrap
 
 `python v2_mkcpdir.py`
 
-### The structure of the package should be:
+## The structure of the package should be:
 
 | app | | |||
 |-----|-|-|-|-|
